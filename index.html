@@ -551,8 +551,8 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyCxyukRIb2ZgcGp3d3WWh8pGvg6TUiQnqI",authDoma
   const P=u=>'data/users/'+u.uid+'/trk/';
   const map=(u,m,p)=>m.shared&&/^(daily|people)(\/|$)/.test(p)?'trk_'+p:P(u)+p;
   const fix=e=>{if(e&&e.code==='permission-denied')e.code='invalid_argument';else if(e&&e.code==='resource-exhausted')e.code='quota_exceeded';throw e};
-  const wrapDoc=r=>({set:d=>r.set(d).catch(fix),delete:()=>r.delete().catch(fix),onSnapshot:(n,er)=>r.onSnapshot(n,er)});
-  const wrapCol=r=>({onSnapshot:(n,er)=>r.onSnapshot(n,er)});
+  const wrapDoc=r=>({set:d=>r.set(d).catch(fix),delete:()=>r.delete().catch(fix),onSnapshot:(n,er)=>r.onSnapshot({includeMetadataChanges:true},n,er)});
+  const wrapCol=r=>({onSnapshot:(n,er)=>r.onSnapshot({includeMetadataChanges:true},n,er)});
   window.claude={use:async what=>{
     const u=await userP,m=await mode(u);
     if(what==='db')return {doc:p=>wrapDoc(fs.doc(map(u,m,p))),collection:p=>wrapCol(fs.collection(map(u,m,p)))};
