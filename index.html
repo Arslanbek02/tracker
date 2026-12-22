@@ -386,7 +386,7 @@ body{background:radial-gradient(900px 500px at 50% -120px,#13241c 0%,rgba(12,13,
 .cbtn2.w{display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:700;color:#11151a;background:linear-gradient(135deg,var(--ta),var(--tb));box-shadow:0 10px 24px -12px var(--tb)}
 .cbtn2.w svg{width:20px;height:20px;flex:none}
 .cbtn2.w:active{filter:brightness(.92)}
-#dscrim{z-index:41}#tsheet,#xsheet{z-index:42}
+#dscrim{z-index:41}#tsheet,#xsheet,#nsheet,#fsheet,#isheet{z-index:42}
 /* rows v2: tile style */
 .list.rows .task{isolation:isolate;min-height:100px;grid-template-columns:56px minmax(0,1fr) auto 52px;gap:14px;padding:14px 10px 14px 14px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--tb) 16%,#1b1e24) 0%,#16181d 60%);border:1px solid color-mix(in srgb,var(--tb) 18%,transparent)}
 .list.rows .ico{width:56px;height:56px}
@@ -492,17 +492,21 @@ textarea:focus{border-color:var(--acc)}
 .lerr{color:var(--warn);font-size:14px;min-height:20px}
 .lout{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:16;height:36px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.06);color:var(--mute);font-size:13px;font-weight:600}
 .lout[hidden]{display:none}
+.lout{display:flex;align-items:center;gap:6px;max-width:46vw;height:38px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.06);color:var(--ink);font-size:14px}
+.lout span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lout::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.nmail{color:var(--mute);font-size:14px;margin:14px 0 0;text-align:center}
 </style>
 </head>
 <body>
-<div class="login" id="login">
+<div class="login" id="login" hidden>
   <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ffd166"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0c0d10"/><circle cx="32" cy="32" r="21" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="5"/><path d="M32 11a21 21 0 1 1-19.4 13" fill="none" stroke="#86efbd" stroke-width="5" stroke-linecap="round"/><path d="M32 20c5 6 9 10 9 16a9 9 0 0 1-18 0c0-4 2-7 4-9 0 3 1 5 3 6-1-5 0-9 2-13z" fill="url(#lf)"/></svg>
   <h1>Tracker</h1>
   <p>Войдите, чтобы ваш прогресс сохранялся и был виден друзьям. С любого телефона он будет тот же.</p>
   <button class="gbtn" id="gsign" type="button"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Войти через Google</button>
   <div class="lerr" id="lerr"></div>
 </div>
-<button class="lout" id="lout" type="button" hidden>Выйти</button>
+<button class="lout" id="lout" type="button" hidden><span id="loutn">Профиль</span></button>
 <script>
 /* Firebase project mybooks-reader (общий с читалкой). Web config публичный по задумке, данные защищают firestore.rules. */
 const FIREBASE_CONFIG={apiKey:"AIzaSyCxyukRIb2ZgcGp3d3WWh8pGvg6TUiQnqI",authDomain:"mybooks-reader.firebaseapp.com",projectId:"mybooks-reader",storageBucket:"mybooks-reader.firebasestorage.app",messagingSenderId:"277405523948",appId:"1:277405523948:web:84a0e15de5b13985486ac9"};
@@ -512,18 +516,25 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyCxyukRIb2ZgcGp3d3WWh8pGvg6TUiQnqI",authDoma
   const app=firebase.apps.length?firebase.app():firebase.initializeApp(FIREBASE_CONFIG);
   const auth=app.auth(),fs=app.firestore();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  const FLAG='trk-signed',flag=()=>{try{return localStorage.getItem(FLAG)==='1'}catch(e){return false}};
+  const persistP=auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+  if(!flag())L.hidden=false;
+  const MSG={'auth/network-request-failed':'Нет интернета или связь прервалась. Попробуйте ещё раз.','auth/too-many-requests':'Слишком много попыток. Подождите минуту и попробуйте снова.','auth/internal-error':'Окно входа закрылось с ошибкой. Попробуйте ещё раз.','auth/web-storage-unsupported':'Браузер запрещает сохранять вход. Отключите «Частный доступ» в Safari.','auth/operation-not-supported-in-this-environment':'Этот браузер не поддерживает вход. Откройте ссылку в Safari или Chrome.'};
+  let busy=false;
   document.getElementById('gsign').onclick=()=>{
-    E.textContent='';
+    if(busy)return;E.textContent='';
     const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
-    auth.signInWithPopup(prov).catch(e=>{const c=(e&&e.code)||'';
-      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;
-      E.textContent=c==='auth/popup-blocked'?'Браузер не открыл окно входа. Разрешите всплывающие окна для этого сайта и нажмите ещё раз.':'Не удалось войти: '+(c||e)});
+    busy=true;
+    auth.signInWithPopup(prov).then(()=>{try{localStorage.setItem(FLAG,'1')}catch(e){}}).catch(e=>{const c=(e&&e.code)||'';
+      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return;
+      E.textContent=c==='auth/popup-blocked'?'Браузер не открыл окно входа. Нажмите кнопку ещё раз.':(MSG[c]||'Не удалось войти, попробуйте ещё раз ('+(c||e)+')')}).finally(()=>{busy=false});
   };
-  OUT.onclick=()=>auth.signOut().then(()=>{try{localStorage.clear()}catch(e){}location.reload()});
+  window.__signOut=()=>auth.signOut().then(()=>{try{localStorage.clear()}catch(e){}location.reload()});
+  OUT.onclick=()=>{if(window.__openProfile)window.__openProfile()};
   let resolveUser;const userP=new Promise(r=>resolveUser=r);let seen=null;
   auth.onAuthStateChanged(u=>{
-    if(u){L.hidden=true;OUT.hidden=false;if(seen&&seen!==u.uid){location.reload();return}seen=u.uid;resolveUser(u)}
-    else{L.hidden=false;OUT.hidden=true;if(seen)location.reload()}
+    if(u){try{localStorage.setItem(FLAG,'1')}catch(e){}window.__email=u.email||'';L.hidden=true;OUT.hidden=false;if(seen&&seen!==u.uid){location.reload();return}seen=u.uid;resolveUser(u)}
+    else{try{localStorage.removeItem(FLAG)}catch(e){}L.hidden=false;OUT.hidden=true;if(seen)location.reload()}
   });
   const SEEDT=[{id:'tistigfar',name:'Истигфар',step:1,target:100,unit:'раз',info:''},{id:'tsalawat',name:'Салауат',step:1,target:100,unit:'раз',info:''},{id:'tbook',name:'Книга',step:1,target:5,unit:'страниц',info:''}];
   /* личное: data/users/{uid}/trk/...  общее (если разрешено правилами): trk_daily, trk_people, trk_config */
@@ -889,7 +900,8 @@ const timer=setTimeout(()=>{if(!live){ready=true;render();$('sync').textContent=
   <h2>Как вас зовут?</h2>
   <p>Это имя увидят друзья рядом с вашим прогрессом.</p>
   <input id="nname" maxlength="30" required placeholder="Ваше имя">
-  <div class="acts"><button class="primary" type="submit">Готово</button></div>
+  <div class="acts"><button class="primary" type="submit">Сохранить</button><button class="ghost" type="button" id="nout">Выйти из аккаунта</button></div>
+  <div class="nmail" id="nmail"></div>
 </form>
 
 <div class="sheet" id="isheet">
@@ -994,6 +1006,7 @@ function renderHead(){
   $('dring').style.strokeDashoffset=263.9*(1-s.frac);
   $('dcount').textContent=s.n?`${s.k} из ${s.n}`:'нет задач';
   $('dstate').textContent=!s.n?'Добавьте задачи на каждый день':s.k>=s.n?'Всё выполнено! Так держать 🎉':s.k===0&&s.frac===0?'Начните с любой задачи 👇':`Осталось ${s.n-s.k} ${plural(s.n-s.k,'задача','задачи','задач')}`;
+  {const ln=document.getElementById('loutn');if(ln)ln.textContent=me.name||'Профиль'}
   const st=streak(me);
   $('dfire').innerHTML=`<b>🔥 ${st}</b><small>Streak</small>`;
   $('dfire').classList.toggle('off',!st);
@@ -1257,7 +1270,9 @@ $('xsheet').onsubmit=e=>{
   if(v===prev)return;setVal(t,v);save();render(t.id);
   toast(`${t.name}: ${fmt(v)}${v>=t.target?' ✓':' из '+fmt(t.target)}`,()=>{setVal(t,prev);save();render()});
 };
-function askName(){if(openS)return;$('nname').value=me.name||'';show($('nsheet'));setTimeout(()=>$('nname').focus(),320)}
+function askName(){if(openS)return;$('nmail').textContent=window.__email?'Вы вошли как '+window.__email:'';$('nname').value=me.name||'';show($('nsheet'));setTimeout(()=>$('nname').focus(),320)}
+window.__openProfile=()=>{if(openS)hide();askName()};
+$('nout').onclick=()=>{if(window.__signOut)window.__signOut()};
 $('nsheet').onsubmit=e=>{e.preventDefault();const n=$('nname').value.trim();if(!n)return;me.name=n.slice(0,30);save();render();hide()};
 $('dinvite').onclick=()=>{$('iptitle').textContent=$('ptitle').textContent||'Раджаб';show($('isheet'))};
 $('iok').onclick=hide;
