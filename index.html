@@ -498,6 +498,9 @@ textarea:focus{border-color:var(--acc)}
 .nmail{color:var(--mute);font-size:14px;margin:14px 0 0;text-align:center}
 html,body,button,input,textarea,a,[role=button]{touch-action:manipulation}
 input,textarea{font-size:max(16px,1em)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+input,textarea,.finfo,.cq{-webkit-user-select:text;user-select:text}
+button,[role=button],.chip,.sb,.cbtn2{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -1406,6 +1409,25 @@ const timer=setTimeout(()=>{if(!loaded)sync(db?'Не удаётся связат
 })();
 }
 </script>
-<script>document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});</script>
+<script>
+/* iPhone: быстрые нажатия не должны приближать экран. Нажатие на кнопку срабатывает сразу при отпускании пальца. */
+(function(){
+  const SEL='button,[role=button],a[href],.scrim,.chip,[data-x],[data-s],[data-tpl],[data-p]';
+  let sx=0,sy=0,moved=false,start=0;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;moved=false;start=Date.now()},{passive:true});
+  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)moved=true},{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(e.touches.length||!e.cancelable)return;
+    const tg=e.target;if(tg.closest('input,textarea,select,label'))return;
+    if(moved)return;
+    const el=tg.closest(SEL);
+    if(!el){const ae=document.activeElement;if(!(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)))e.preventDefault();return} /* пустое место: никакого зума */
+    if(el.disabled)return;
+    e.preventDefault();el.click();
+  },{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+})();
+</script>
 </body>
 </html>
